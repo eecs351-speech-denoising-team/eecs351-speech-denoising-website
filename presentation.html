@@ -20,7 +20,7 @@
     <div class="title-trio" aria-label="Spectrograms of one bus recording: noisy, our method, clean">
       <figure><img src="assets/figures/results-v2/bus_noisy.png" alt="Noisy spectrogram"><figcaption>Noisy recording</figcaption></figure>
       <i>→</i>
-      <figure class="is-ours"><img src="assets/figures/results-v2/bus_learned.png" alt="Spectrogram after our method"><figcaption>Our method</figcaption></figure>
+      <figure class="is-ours"><img src="assets/figures/results-v2/bus_nmf.png" alt="Spectrogram after our method"><figcaption>Our method</figcaption></figure>
       <figure class="ref-fig"><img src="assets/figures/results-v2/bus_clean.png" alt="Clean spectrogram"><figcaption>Clean reference</figcaption></figure>
     </div>
     <aside class="notes">Introduce the team. The three spectrograms are one bus recording: what the microphone heard, the output of our method, and the clean speech for reference.</aside>
@@ -109,57 +109,78 @@
       <div>
         <p class="formula"><span class="m">G = ξ / (1 + ξ)</span></p>
         <ul class="bl">
-          <li><span class="m">ξ</span>: estimated speech-to-noise ratio of each bin</li>
-          <li>Estimated from the noisy signal with smoothing α</li>
-          <li>Each 10 ms frame and each frequency gets its own gain</li>
+          <li><span class="m">ξ</span> = speech power / noise power in one bin</li>
+          <li>Noise power <span class="m">N(k)</span> is measured once, from the quietest frames</li>
+          <li>A bin much louder than <span class="m">N(k)</span> is kept; the rest is turned down</li>
         </ul>
       </div>
       <figure class="chartfig"><img src="assets/figures/slides/wiener_gain_curve.svg" alt="Wiener gain curve"></figure>
     </div>
     </div>
-    <aside class="notes">~45 s. The Wiener filter works on the spectrogram. For every time–frequency bin it estimates the speech-to-noise ratio ξ and multiplies the bin by G = ξ/(1+ξ): close to 1 where speech dominates, close to 0 where noise dominates. The middle picture is the actual gain for our bus clip; dark is kept. Unlike FIR, it changes over time and frequency.</aside>
+    <aside class="notes">~45 s. FIR uses the same filter all the time. The Wiener filter works on the spectrogram and picks a gain for every bin, so it can change with time and frequency. The gain is ξ over one plus ξ, where ξ is the speech-to-noise ratio in that bin. We do not know ξ, so it is estimated: the noise power N(k) is measured once from the quietest frames of the recording, and a bin that is much louder than N(k) is assumed to be speech. The middle picture is the gain for our bus clip; dark means keep.</aside>
   </section>
 
-  <!-- 7 · Wiener alpha problem -->
+  <!-- 7 · Wiener problem -->
   <section class="slide" data-section="Progress">
-    <header class="shead"><h2>Wiener Filter: the Smoothing Parameter α</h2><nav class="crumb"><span>Project</span><span>Data</span><span class="on">Progress</span><span>Next Steps</span></nav></header>
+    <header class="shead"><h2>Where the Wiener Filter Fails</h2><nav class="crumb"><span>Project</span><span>Data</span><span class="on">Progress</span><span>Next Steps</span></nav></header>
     <div class="sbody">
-    <p class="m-block">ξ(k,m) = α · |Ŝ(k,m−1)|² / N(k) + (1 − α) · max(|Y(k,m)|² / N(k) − 1, 0)</p>
-    <div class="two two-alpha">
-      <figure class="chartfig"><img src="assets/figures/slides/alpha_tradeoff.svg" alt="Speech-to-noise ratio over time for two alpha values"><figcaption>One frequency bin of the bus clip</figcaption></figure>
-      <figure class="chartfig"><img src="assets/figures/slides/best_alpha.svg" alt="Best alpha per noise type"><figcaption>The best α depends on the noise type</figcaption></figure>
+    <div class="eqrow eqrow-md">
+      <figure><img src="assets/figures/slides/wiener_problem_noisy.png" alt="Noisy café spectrogram"><figcaption>Noisy café clip <span class="m">|Y|</span></figcaption></figure>
+      <span class="op"></span>
+      <figure><img class="maskimg" src="assets/figures/slides/wiener_problem_wiener.png" alt="Wiener gain"><figcaption>Wiener gain (dark = keep)</figcaption></figure>
+      <span class="op"></span>
+      <figure><img class="maskimg" src="assets/figures/slides/wiener_problem_ideal.png" alt="Ideal gain"><figcaption>Ideal gain, computed from the clean speech</figcaption></figure>
     </div>
-    <p class="takeaway">One fixed α cannot be both fast at word onsets and smooth in pauses.</p>
+    <ul class="bl bl-plain">
+      <li>Wiener's rule: a bin louder than the noise level <span class="m">N(k)</span> is speech</li>
+      <li>It does not use the harmonic pattern of a voice, the other frequencies, or how long a sound lasts</li>
+      <li>On this clip, 82% of the speech bins are turned down (<span class="m">G</span> &lt; 0.5)</li>
+    </ul>
+    <p class="takeaway">Loudness alone cannot tell speech from noise → we need the pattern in time and frequency.</p>
     </div>
-    <p class="ref">Decision-directed estimate: Y. Ephraim and D. Malah, IEEE Trans. ASSP, 1984; P. Scalart and J. Vieira Filho, ICASSP, 1996.</p>
-    <aside class="notes">~45 s. ξ is estimated recursively: α weights the previous frame's estimate against the current observation. Left: the true ξ (grey) and two estimates. With α = 0.5, the estimate jumps up in pauses, which sounds like musical noise; with α = 0.98 (the textbook value) it is smooth but reacts late when a word starts. Across our three clips, α = 0.98 underestimates ξ by 7–9 dB more at word onsets, and α = 0.5 flags 4–20% of pause bins as speech. Right: when we tuned α on 400 training pairs, the best value changed with the noise type.</aside>
+    <p class="ref">Y. Ephraim and D. Malah, IEEE Trans. ASSP, 1984. Numbers are for this café clip.</p>
+    <aside class="notes">~40 s. This is a café recording. In the middle is the gain the Wiener filter gives; on the right is the ideal gain, which we can compute here because the dataset has the clean speech. They should look the same, and they do not. The reason is how Wiener decides what is speech. Its rule is very simple: for each bin, is it louder than the noise level N(k)? If yes, it is treated as speech. That is the only thing it uses. It does not use the timbre, meaning the harmonic pattern that makes a voice sound like a voice. It does not look at the other frequencies at the same moment, and it does not use how long a sound lasts. So soft speech, like the start of a word, is turned down: on this clip, 82% of the bins that are mostly speech get a gain below 0.5. And loud noise, like someone talking nearby, is kept: in noise bins Wiener removes 6 dB where the ideal gain removes 24. The gain formula itself is fine, as the right picture shows. What we need is an estimate of speech and noise that uses these cues, and that is method 3.</aside>
   </section>
 
   <!-- 8 · Our method -->
   <section class="slide" data-section="Progress">
-    <header class="shead"><h2>Method 3 (Ours): Learned α</h2><nav class="crumb"><span>Project</span><span>Data</span><span class="on">Progress</span><span>Next Steps</span></nav></header>
+    <header class="shead"><h2>Method 3 (Ours): NMF + Wiener Gain</h2><nav class="crumb"><span>Project</span><span>Data</span><span class="on">Progress</span><span>Next Steps</span></nav></header>
     <div class="sbody">
-    <div class="arch">
-      <div class="sig">Noisy<br>spectrogram</div><i>→</i>
-      <div class="blk is-ours"><b>GRU network</b><small>2 layers · 128 units · 0.3 M params</small></div><i>→</i>
-      <div class="sig"><span class="m">α(k, m)</span><small>for every bin</small></div><i>→</i>
-      <div class="blk"><b>Wiener filter</b><small>same as before</small></div><i>→</i>
-      <div class="sig">Enhanced<br>speech</div>
-    </div>
-    <div class="two two-ours">
-      <div class="stack">
-        <figure><img src="assets/figures/slides/learned_clean.png" alt="Clean speech spectrogram"><figcaption>Speech (café clip)</figcaption></figure>
-        <figure><img class="maskimg" src="assets/figures/slides/learned_alpha.png" alt="Learned alpha map"><figcaption>Learned α: dark ≈ 1 in pauses, light ≈ 0.7 at word onsets</figcaption></figure>
+    <div class="flow">
+      <figure class="fthumb"><img src="assets/figures/slides/nmf_split_noisy.png" alt="Noisy café spectrogram"><figcaption>Input: noisy café clip <span class="m">|Y|</span></figcaption></figure>
+      <i>→</i>
+      <div class="fnet"><b>NMF</b><small class="full">Non-negative Matrix Factorization</small><small>20 layers work out how much of each template is in the sound</small><em>128 speech + 64 noise templates, learned</em></div>
+      <i>→</i>
+      <div class="fpair">
+        <figure class="fthumb"><img src="assets/figures/slides/nmf_split_speech.png" alt="Speech part"><figcaption>Speech part <span class="m">Ŝ</span></figcaption></figure>
+        <figure class="fthumb"><img src="assets/figures/slides/nmf_split_noise.png" alt="Noise part"><figcaption>Noise part <span class="m">N̂</span></figcaption></figure>
       </div>
+      <i>→</i>
+      <div class="fgain"><b>Wiener gain</b><span class="m">G = Ŝ² / (Ŝ² + N̂²)</span><small>then <span class="m">G × Y</span></small></div>
+      <i>→</i>
+      <figure class="fthumb"><img src="assets/figures/results-v2/cafe_nmf.png" alt="Enhanced café spectrogram"><figcaption>Output: enhanced</figcaption></figure>
+    </div>
+    <div class="two two-look">
+      <figure class="look"><svg viewBox="0 0 500 212" role="img" aria-label="To set the gain of one bin, Wiener looks at that bin only; our method looks at 9 frames and all frequencies around it">
+          <text x="0" y="18" font-size="17" font-weight="700" fill="#00274C">To set the gain of one bin (□), each method looks at:</text>
+          <svg x="0" y="30" width="230" height="130" viewBox="200 0 120 257" preserveAspectRatio="none"><image href="assets/figures/slides/nmf_split_noisy.png" width="698" height="257" preserveAspectRatio="none"/></svg><svg x="270" y="30" width="230" height="130" viewBox="200 0 120 257" preserveAspectRatio="none"><image href="assets/figures/slides/nmf_split_noisy.png" width="698" height="257" preserveAspectRatio="none"/></svg>
+          <rect x="108" y="108" width="9" height="9" fill="none" stroke="#FFCB05" stroke-width="3"/>
+          <rect x="368" y="32" width="34.5" height="126" fill="rgba(255,203,5,.18)" stroke="#FFCB05" stroke-width="3"/>
+          <rect x="380.5" y="108" width="9" height="9" fill="none" stroke="#fff" stroke-width="2.5"/>
+          <text x="115" y="182" text-anchor="middle" font-size="17" font-weight="700" fill="#333">Wiener</text>
+          <text x="115" y="203" text-anchor="middle" font-size="16" fill="#333">only that bin: how loud it is</text>
+          <text x="385" y="182" text-anchor="middle" font-size="17" font-weight="700" fill="#00274C">Ours</text>
+          <text x="385" y="203" text-anchor="middle" font-size="16" fill="#00274C">the 9 frames around it</text>
+        </svg></figure>
       <ul class="bl">
-        <li>Replaces the fixed α with α chosen per bin</li>
-        <li>Trained on 10,802 clean / noisy pairs</li>
-        <li>Target: ideal Wiener gain; loss goes back through the ξ recursion</li>
-        <li>Starts at α = 0.98, i.e. the textbook filter</li>
+        <li>Speech part = speech templates × how much of each; same for noise</li>
+        <li>A template holds a shape (harmonics and how they move), not one bin</li>
+        <li>Templates are trained on 10,802 clean/noisy pairs</li>
       </ul>
     </div>
     </div>
-    <aside class="notes">~50 s. We keep the whole Wiener filter and only let a small recurrent network choose α for every frequency and frame. Training target is the ideal Wiener gain from clean/noisy pairs; the error flows back through the recursion to the network. It starts at 0.98 everywhere. The lower picture shows what it learned, aligned with the speech above: α near 1 in pauses, smaller where words start, exactly what a fixed α could not do. Related: Deep Xi and RNNoise also combine small networks with classic filters.</aside>
+    <p class="ref">NMF: D. D. Lee and H. S. Seung, Nature, 1999. Unfolded (deep) NMF: J. Le Roux, J. R. Hershey and F. Weninger, ICASSP, 2015.</p>
+    <aside class="notes">~55 s. Read the diagram from left to right. The input is the noisy spectrogram, the same café clip as before. The network is an unfolded NMF. NMF, non-negative matrix factorization, writes the spectrogram as a sum of templates; we have 128 templates for speech and 64 for noise, and they are learned. The 20 layers work out how much of each template is in the sound at each moment. Adding up the speech templates gives the speech part, adding up the noise templates gives the noise part; those are the two pictures in the middle, and they are what the network outputs. The last step is the same Wiener gain as before, now computed from these two parts instead of the fixed noise level, and we multiply the noisy spectrogram by it to get the output on the right. Bottom left is why this works better: to set the gain of one bin, Wiener only knows how loud that bin is; a template is nine frames long and covers all frequencies, so our model sees the shape around it, such as the harmonic stripes of a voice. Training: normally NMF repeats one update many times; we treat 20 of those updates as 20 layers and train the templates on 10,802 clean and noisy pairs, which is called deep unfolding. If asked: 8.9 million parameters, all template values; NMF without training was worse than Wiener on validation (PESQ 1.63).</aside>
   </section>
 
   <!-- 10 · Audio -->
@@ -167,9 +188,9 @@
     <header class="shead"><h2>Results: Audio Example</h2><nav class="crumb"><span>Project</span><span>Data</span><span class="on">Progress</span><span>Next Steps</span></nav></header>
     <div class="sbody">
     <p class="clip-name">Office noise, 2.5 dB SNR</p>
-    <div class="audio-stack"><div class="astrip"><span class="alabel">Noisy</span><button class="aplay thumb" data-src="assets/audio/results/office_noisy.wav" aria-label="Play office, Noisy"><img src="assets/figures/results-v2/office_noisy.png" alt=""><span class="pbtn">▶</span></button></div><div class="astrip"><span class="alabel">FIR</span><button class="aplay thumb" data-src="assets/audio/results/office_fir.wav" aria-label="Play office, FIR"><img src="assets/figures/results-v2/office_fir.png" alt=""><span class="pbtn">▶</span></button></div><div class="astrip"><span class="alabel">Wiener α = 0.98</span><button class="aplay thumb" data-src="assets/audio/results/office_dd098.wav" aria-label="Play office, Wiener α = 0.98"><img src="assets/figures/results-v2/office_dd098.png" alt=""><span class="pbtn">▶</span></button></div><div class="astrip is-ours"><span class="alabel">Ours</span><button class="aplay thumb is-ours" data-src="assets/audio/results/office_learned.wav" aria-label="Play office, Ours"><img src="assets/figures/results-v2/office_learned.png" alt=""><span class="pbtn">▶</span></button></div><div class="astrip"><span class="alabel">Clean</span><button class="aplay thumb" data-src="assets/audio/results/office_clean.wav" aria-label="Play office, Clean"><img src="assets/figures/results-v2/office_clean.png" alt=""><span class="pbtn">▶</span></button></div></div>
+    <div class="audio-stack"><div class="astrip"><span class="alabel">Noisy</span><button class="aplay thumb" data-src="assets/audio/results/office_noisy.wav" aria-label="Play office, Noisy"><img src="assets/figures/results-v2/office_noisy.png" alt=""><span class="pbtn">▶</span></button></div><div class="astrip"><span class="alabel">FIR</span><button class="aplay thumb" data-src="assets/audio/results/office_fir.wav" aria-label="Play office, FIR"><img src="assets/figures/results-v2/office_fir.png" alt=""><span class="pbtn">▶</span></button></div><div class="astrip"><span class="alabel">Wiener</span><button class="aplay thumb" data-src="assets/audio/results/office_dd098.wav" aria-label="Play office, Wiener"><img src="assets/figures/results-v2/office_dd098.png" alt=""><span class="pbtn">▶</span></button></div><div class="astrip is-ours"><span class="alabel">Ours</span><button class="aplay thumb is-ours" data-src="assets/audio/results/office_nmf.wav" aria-label="Play office, Ours"><img src="assets/figures/results-v2/office_nmf.png" alt=""><span class="pbtn">▶</span></button></div><div class="astrip"><span class="alabel">Clean</span><button class="aplay thumb" data-src="assets/audio/results/office_clean.wav" aria-label="Play office, Clean"><img src="assets/figures/results-v2/office_clean.png" alt=""><span class="pbtn">▶</span></button></div></div>
     </div>
-    <aside class="notes">~45 s. One office recording at 2.5 dB SNR, the noisiest condition; click each spectrogram to play. Suggested order: noisy, Wiener α = 0.98 (cleaner but word beginnings sound cut), ours, clean. All versions share one playback level. If asked about scores: on this clip FIR has a higher PESQ than ours (1.88 vs 1.67), because office noise is almost all very low frequency, the case where a fixed filter works; averaged over all 824 test recordings, ours is best (next slide).</aside>
+    <aside class="notes">~45 s. One office recording at 2.5 dB SNR, the noisiest condition; click each spectrogram to play. Suggested order: noisy, Wiener (cleaner but word beginnings sound cut, and the office chatter is still there), ours, clean. All versions share one playback level. PESQ on this clip: noisy 1.54, FIR 1.88, Wiener 1.38, ours 2.67.</aside>
   </section>
 
   <!-- 11 · Scores -->
@@ -180,10 +201,10 @@
       <figure class="chartfig"><img src="assets/figures/slides/results_pesq.svg" alt="PESQ by method"></figure>
       <figure class="chartfig"><img src="assets/figures/slides/results_stoi.svg" alt="STOI by method"></figure>
     </div>
-    <p class="takeaway">Fixed-α Wiener filters trade intelligibility for quality. The learned α improves quality <b>and</b> keeps intelligibility; the gain is largest in the noisiest recordings (2.5 dB SNR).</p>
+    <p class="takeaway">Wiener trades intelligibility for quality. Ours improves quality by <b>+0.50 PESQ</b> over the Wiener filter <b>and</b> raises intelligibility above the noisy input.</p>
     </div>
-    <p class="ref">Mean over 824 test pairs. Each method uses one setting chosen on training data. Dashed line: STOI of the noisy input.</p>
-    <aside class="notes">~40 s. PESQ goes up at each step, from 1.97 for the noisy input to 2.28 for ours. But both fixed-α Wiener filters fall below the dashed line on STOI: they remove noise but damage some words. Only the learned α is above it. Against α = 0.98: PESQ +0.12, better STOI on 94% of files. Against α = 0.9 the PESQ gain is small (+0.03).</aside>
+    <p class="ref">Mean over 824 test pairs, scored once. Wiener at its standard setting; our model trained on training speakers only. Dashed line: STOI of the noisy input.</p>
+    <aside class="notes">~40 s. PESQ goes from 1.97 for the noisy input to 2.16 for the Wiener filter and 2.66 for ours. Wiener falls below the dashed line on STOI: it removes noise but damages some words. Ours is above it (0.933 vs 0.925). Against Wiener: PESQ +0.50 (95% interval +0.47 to +0.52), better on 94% of files; ours is best on all five test noises. If asked: Wiener here uses its standard setting; tuning it on training data raises it to 2.25, still 0.40 below ours.</aside>
   </section>
 
   <!-- 10 · Limitations and next steps -->
@@ -191,23 +212,26 @@
     <header class="shead"><h2>Limitations and Next Steps</h2><nav class="crumb"><span>Project</span><span>Data</span><span>Progress</span><span class="on">Next Steps</span></nav></header>
     <div class="sbody">
     <div class="two two-limit">
-      <figure class="chartfig"><img src="assets/figures/slides/noise_types.svg" alt="Noise removed in speech pauses by noise type"><figcaption>Noise removed in speech pauses, by noise type (our method)</figcaption></figure>
+      <div>
+        <div class="audio-stack audio-stack-limit"><div class="astrip"><span class="alabel">Noise in the input</span><button class="aplay thumb" data-src="assets/audio/results/office_noise_in.wav" aria-label="Play Noise in the input"><img src="assets/figures/results-v2/office_noise_in.png" alt=""><span class="pbtn">▶</span></button></div><div class="astrip is-ours"><span class="alabel">Noise left in ours</span><button class="aplay thumb is-ours" data-src="assets/audio/results/office_noise_left.wav" aria-label="Play Noise left in ours"><img src="assets/figures/results-v2/office_noise_left.png" alt=""><span class="pbtn">▶</span></button></div><div class="astrip"><span class="alabel">Clean speech</span><button class="aplay thumb" data-src="assets/audio/results/office_speech_in.wav" aria-label="Play Clean speech"><img src="assets/figures/results-v2/office_speech_in.png" alt=""><span class="pbtn">▶</span></button></div></div>
+        <p class="clip-note">Office clip. Our output = speech kept + noise left, exactly. Noise left is shown and played 4× louder.</p>
+      </div>
       <div>
         <p class="sub sub-top">Limitation</p>
         <ul class="bl">
-          <li>Background talkers (babble, meeting) are hardly removed: energy-based methods cannot tell the target voice from other voices</li>
+          <li>The noise left <b>follows the speech</b>: we only turned down bins without speech</li>
+          <li>In speech bins only <b>2 dB</b> removed (elsewhere 18 dB); even the ideal gain gets 2 dB</li>
         </ul>
         <p class="sub">Next steps</p>
         <ul class="bl">
-          <li><b>Learn the noise estimate</b> so it follows changing noise</li>
-          <li><b>Handle background speech</b></li>
-          <li>Finish the website report (due Dec 13)</li>
+          <li><b>Process the waveform</b> to subtract the noise under the speech</li>
+          <li>Finish the website report (Dec 13)</li>
         </ul>
       </div>
     </div>
     <p class="thanks-plain">Thank you! Questions?</p>
     </div>
-    <aside class="notes">~40 s. Steady noise is removed well (24–27 dB in pauses), changing noise less (9–17 dB), and background talkers hardly at all (6–8 dB): any method that decides by energy cannot separate the target voice from other voices. Next: learn the noise estimate so it follows changing noise (a minimum-statistics tracker already made pauses 3–7 dB cleaner, but needs retraining), handle background speech, and finish the website report for Dec 13.</aside>
+    <aside class="notes">~45 s. Our output is exactly the speech we kept plus the noise we let through, so we can listen to the noise part alone. Top: the office noise in the input. Middle: the noise still in our output, played four times louder so you can hear it. Bottom: the clean speech. Play the middle one: the leftover noise follows the words, because it is exactly the noise that sits in the same time–frequency bins as the speech. In those bins we remove only about 2 dB of noise; everywhere else about 18 dB. This is not a training problem: on the validation speakers, even the ideal gain computed from the clean speech removes only about 2 dB in those bins, and ours removes about 3. Multiplying a bin by one number turns speech and noise down together. So we did not really remove the noise, we turned down the parts without speech. The next step is to work on the waveform or the complex spectrum, so the noise under the speech can be subtracted.</aside>
   </section>
 
   <footer class="chrome">

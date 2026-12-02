@@ -5,27 +5,41 @@ University of Michigan · Fall 2026
 
 Members: Dayong Fang, Leyu Jiang, Jingyu Liu, Siqi Gong.
 
-## Final study: learned-α Wiener filter and presentation
+## Final study: NMF + Wiener gain, and the presentation
 
 The final project compares three methods on the full VoiceBank–DEMAND test set:
 
 1. **FIR band-pass** filter, 50–7,000 Hz (ITU-T G.722 wideband band), order 512.
-2. **Wiener filter** with the decision-directed SNR estimate (smoothing α = 0.98, or one tuned α).
-3. **Ours:** the same Wiener filter, with α chosen per time–frequency bin by a small GRU
-   (2 layers, 128 units, 0.3 M parameters). Everything else in the filter is unchanged.
+2. **Wiener filter** with the decision-directed SNR estimate at its standard setting. It decides
+   what is speech from the loudness of one bin against a fixed noise level `N(k)`.
+3. **Ours: NMF + Wiener gain.** Non-negative matrix factorization writes the noisy spectrogram
+   as a sum of templates, 128 for speech and 64 for noise; each template is a 9-frame patch
+   over all frequencies. Twenty NMF updates are unfolded into 20 layers and the templates are
+   trained on the 10,802 training pairs (Le Roux, Hershey and Weninger, 2015). The speech part
+   and the noise part then go into the same Wiener gain, `G = S² / (S² + N²)`.
 
-Results on all 824 test pairs (2 unseen speakers, 5 unseen noise types):
+Results on all 824 test pairs (2 unseen speakers, 5 unseen noise types), scored once:
 
-| System | PESQ | STOI | SSNR (dB) |
-|---|---:|---:|---:|
-| Noisy input | 1.974 | 0.925 | 1.79 |
-| FIR band-pass | 2.045 | 0.925 | 6.37 |
-| Wiener, α = 0.98 | 2.159 | 0.904 | 6.13 |
-| Wiener, α = 0.9 (tuned) | 2.251 | 0.918 | 5.00 |
-| **Wiener, learned α** | **2.280** | **0.927** | **8.04** |
+| System | PESQ | STOI | SSNR (dB) | SI-SDR (dB) |
+|---|---:|---:|---:|---:|
+| Noisy input | 1.974 | 0.925 | 1.79 | 8.51 |
+| FIR band-pass | 2.045 | 0.925 | 6.37 | 15.46 |
+| Wiener | 2.159 | 0.904 | 6.13 | 12.27 |
+| **Ours (NMF + Wiener gain)** | **2.655** | **0.933** | **7.83** | **16.48** |
 
-Methods, statistics, the limitation (background talkers) and next steps are in the study
-report, [`reports/learned_alpha/README.md`](reports/learned_alpha/README.md).
+Against the Wiener filter, PESQ is +0.50 (95% paired-bootstrap interval +0.47 to +0.52) and
+ours is better on 94% of the files. With its smoothing tuned on training data the Wiener
+filter reaches 2.251; ours is still +0.40 above it.
+
+**Limitation.** Like the Wiener filter, the method multiplies each time–frequency bin by a real
+gain and keeps the noisy phase. In bins where speech dominates this removes only about 2 dB of
+noise, and the ideal gain computed from the clean speech does no better; the noise is turned
+down where there is no speech, not removed. The next step is to process the waveform or the
+complex spectrum. Tables are in `reports/nmf/`.
+
+An earlier version of method 3 kept the Wiener filter and learned its smoothing α per bin
+(PESQ 2.280). It is no longer in the presentation; its code and report remain in
+`code/learned_alpha.py` and [`reports/learned_alpha/README.md`](reports/learned_alpha/README.md).
 
 ### Presentation
 
@@ -40,9 +54,30 @@ python3 -m http.server 8351
 Keys: arrows to move, `N` speaker notes, `T` 7-minute timer, `F` fullscreen. Click a
 spectrogram on the problem and audio slides to play it. Figures are in
 `assets/figures/slides/`, audio in `assets/audio/results/`; regenerate both with
-`code/make_slide_figures.py` and `code/make_listening_preview.py`.
+`code/make_slide_figures.py` and `code/make_nmf_slides.py`.
 
-### Run the study
+### Run method 3
+
+```sh
+./code/run_nmf.sh
+```
+
+It learns the starting templates, trains the unfolded network (about 20 minutes on an
+RTX 5090), scores validation and then the test set once, and rebuilds the slide figures and
+audio. The trained model is committed as `models/unfolded_nmf.pt` (8.9 M parameters), so the
+figures and scores can be reproduced without retraining.
+
+| File | Purpose |
+|---|---|
+| `code/nmf_unfolded.py` | NMF dictionaries, the unfolded network, training, scoring |
+| `code/run_nmf.sh` | Method 3 in one command |
+| `code/error_breakdown.py` | Noise left in speech bins and in noise bins (validation speakers) |
+| `code/nmf_noise_types.py` | Noise removed in pauses by noise type (validation speakers) |
+| `code/make_nmf_slides.py` | Method 3 figures, demo audio and the result charts |
+| `reports/nmf/` | Validation and test tables, training history, bootstrap intervals |
+
+### Run the earlier learned-α study
+
 
 Requires Python 3.13 (the pinned NumPy/SciPy do not support 3.14) and about 12 GB of disk.
 
