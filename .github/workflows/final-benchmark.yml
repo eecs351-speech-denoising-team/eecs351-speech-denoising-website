@@ -1,0 +1,61 @@
+name: Final paired speech benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [project-final]
+    paths:
+      - '.github/workflows/final-benchmark.yml'
+      - 'code/final_benchmark.py'
+      - 'models/*refiner.pt'
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt pyarrow==20.0.0 cython wheel
+          python -m pip install --no-build-isolation pesq==0.0.4
+      - name: Check project tests
+        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Download pinned public test split and score frozen models
+        run: |
+          curl --fail --location --retry 4 --output "$RUNNER_TEMP/test.parquet" https://huggingface.co/datasets/JacobLinCool/VoiceBank-DEMAND-16k/resolve/4497db342d7312978c45690591fda86117831940/data/test-00000-of-00001.parquet
+          python code/final_benchmark.py --shard "$RUNNER_TEMP/test.parquet"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-benchmark
+          path: |
+            reports/phase_refiner/test.json
+            results.html
+  publish:
+    if: github.ref == 'refs/heads/project-final'
+    needs: evaluate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: final-benchmark
+      - name: Record the evaluated page and paired scores
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results.html reports/phase_refiner/test.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish frozen 824-recording benchmark'
+            git push origin HEAD:project-final
+          fi
