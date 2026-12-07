@@ -52,9 +52,18 @@
     <h2>What changed when we processed waveform samples?</h2>
     <p>We trained a 4,961-parameter network to subtract a learned residual directly in the time domain. On the same 64 validation recordings, it raised mean SI-SDR by 0.160 dB and improved 37 recordings. <a href="reports/phase_refiner/waveform_validation.json">Per-recording waveform validation scores</a>.</p>
     <!-- final-benchmark:start -->
-    <h2 id="final-test">Frozen paired test protocol</h2>
-    <p>The final protocol compares frozen NMF, the selected complex mask and the waveform network on the identical 824 mixtures. The evaluator records PESQ, STOI, SI-SDR and segmental SNR for every system and recording.</p>
-    <!-- final-benchmark:end -->
+<h2 id="final-test">Do the refiners generalize to unseen speakers?</h2>
+<p>We froze both networks before evaluating all 824 recordings from speakers p232 and p257. Each system received the same 16 kHz mixture. We removed the same 256 samples at each boundary before scoring.</p>
+<div class="table-wrap"><table><caption>Final paired test · 824 recordings · higher is better</caption>
+<thead><tr><th scope="col">System</th><th scope="col">PESQ</th><th scope="col">STOI</th><th scope="col">SI-SDR (dB)</th><th scope="col">SSNR (dB)</th></tr></thead><tbody>
+<tr><th scope="row">Frozen NMF</th><td>2.534</td><td>0.931</td><td>16.172</td><td>7.599</td></tr>
+<tr><th scope="row">NMF + complex mask</th><td>2.521</td><td>0.927</td><td>16.525</td><td>8.027</td></tr>
+<tr><th scope="row">NMF + waveform network</th><td>2.528</td><td>0.931</td><td>16.635</td><td>8.009</td></tr>
+</tbody></table></div>
+<p>NMF + complex mask changed mean SI-SDR by <strong>+0.354 dB</strong> relative to frozen NMF (95% paired file-bootstrap interval +0.308 to +0.399). It improved 578 of 824 recordings.</p>
+<p>NMF + waveform network changed mean SI-SDR by <strong>+0.464 dB</strong> relative to frozen NMF (95% paired file-bootstrap interval +0.427 to +0.500). It improved 690 of 824 recordings.</p>
+<p>Intervals describe utterance-to-utterance variation for these two speakers. The classroom table used a separate 48-to-16 kHz preprocessing path. Compare systems within each table. <a href="reports/phase_refiner/test.json">Download all paired scores, metric intervals and checkpoint hashes</a>.</p>
+<!-- final-benchmark:end -->
     <h2 id="listening">Listen to the office recording</h2>
     <p>These five tracks use the same 2.5 dB office recording (p257_017), sample interval, and playback gain. Listen for the room noise during pauses and the ends of words.</p>
     <div class="study-audio">
