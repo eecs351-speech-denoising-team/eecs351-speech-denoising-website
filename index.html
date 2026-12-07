@@ -18,6 +18,8 @@
     <h2>Project overview</h2>
     <p>Imagine replaying a lecture or catching up on an online meeting and struggling to hear the speaker over the background. Turning down the noise can also erase quiet sounds that make words distinct. Our project studies how that trade-off changes with the type of noise and the strength of the filter.</p>
     <p>On 824 held-out recordings, our unfolded NMF model raised mean PESQ from 2.159 with the standard Wiener filter to 2.655. For the final study, we compared two ways to correct the remaining error: a complex spectral mask and a network that adjusts waveform samples directly. On the same 824 test recordings, the waveform network raised mean SI-SDR by 0.464 dB and lowered mean PESQ by 0.006. The <a href="results.html#final-test">full comparison</a> shows how the choice of metric changes which system leads.</p>
+    <p>A fixed filter can remove a low rumble, but a background sound that overlaps a word is harder to separate. We tested whether a model trained on paired noisy and clean speech could recover more of that word. Its output came closer to the clean waveform, even though the score that estimates perceived quality fell slightly.</p>
+    <p><a href="methods.html#tools">How we used four course DSP tools and trained the neural networks</a> · <a href="results.html#listening">Hear the same sentence before and after denoising</a></p>
     <h2>Project reports</h2>
     <div class="report-row">
       <span class="date">December 2026</span>

@@ -20,6 +20,18 @@
     <p class="eyebrow">Speech denoising · Methods</p>
     <h1>Learning a correction to the Wiener gain</h1>
     <p class="subtitle">Can a small network recover speech that shares a time–frequency bin with noise?</p>
+    <h2 id="tools">How we used the EECS 351 tools</h2>
+    <div class="table-wrap"><table>
+      <caption>Course DSP tools used in the denoising pipeline</caption>
+      <thead><tr><th scope="col">Tool</th><th scope="col">What we did with it</th></tr></thead><tbody>
+        <tr><th scope="row">Sampling and decimation</th><td>We low-pass filtered the original 48 kHz pairs before downsampling by three. Processing clean and noisy audio identically keeps them aligned at 16 kHz for scoring.</td></tr>
+        <tr><th scope="row">FIR filtering and convolution</th><td>We convolved the mixture with a 513-tap band-pass filter (50–7,000 Hz) and compensated for its 256-sample delay. This can remove out-of-band noise, while noise inside the speech band passes through.</td></tr>
+        <tr><th scope="row">Windowing and the discrete Fourier transform</th><td>We took a 512-point FFT of each 25 ms Hann-windowed frame. The resulting spectrogram lets the Wiener filter apply different gains at different times and frequencies.</td></tr>
+        <tr><th scope="row">Inverse DFT and overlap-add</th><td>We inverted the modified spectra, overlapped adjacent frames every 10 ms, and divided by the sum of squared window weights. This reconstructs a waveform we can listen to and compare sample by sample.</td></tr>
+      </tbody></table></div>
+    <h3>Beyond the course: training a neural correction</h3>
+    <p>We used PyTorch and Adam to train two convolutional networks on paired speech. One predicts a complex correction for each spectral bin. The other predicts a signed correction for each waveform sample. We froze the original NMF during both experiments so we could measure the contribution of each correction.</p>
+    <p><a href="https://github.com/eecs351-speech-denoising-team/eecs351-speech-denoising-website/blob/main/demo.py">Run the small DSP example</a> · <a href="results.html#final-test">See what the neural corrections changed</a></p>
     <h2>The classroom model</h2>
     <p>We split each 16 kHz recording into 25 ms Hann windows with a 10 ms hop. A 512-point FFT gives 257 frequency bins per frame. Our unfolded NMF model compares nine adjacent frames against 128 speech templates and 64 noise templates. Twenty update layers estimate how much of each template is present. We adapted the <a href="references.html#ref7">deep NMF approach of Le Roux and colleagues</a>.</p>
     <figure class="study-pair">

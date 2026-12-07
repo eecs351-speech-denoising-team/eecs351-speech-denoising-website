@@ -5,6 +5,29 @@ University of Michigan · Fall 2026
 
 Members: Dayong Fang, Leyu Jiang, Jingyu Liu, Siqi Gong.
 
+## Start here · final submission
+
+**Website report:** https://eecs351-speech-denoising-team.github.io/eecs351-speech-denoising-website/
+
+**One small file to run:** [demo.py](demo.py) in the same directory as this README. Unzip the entire project first and open a terminal in this directory. With Python 3.11 and NumPy/SciPy installed, the demo runs offline on a CPU. To install its two dependencies and run it:
+
+```sh
+python -m pip install numpy==2.2.6 scipy==1.15.3
+python demo.py
+```
+
+The script reads one noisy office recording and computes two estimates using our FIR and decision-directed Wiener implementations in [code/dsp.py](code/dsp.py). It uses the clean recording to score the outputs. Expect the following SI-SDR values (dB, rounded): noisy **1.62**, FIR **16.12**, Wiener **4.48**. Listen to `noisy.wav`, `fir.wav`, `wiener.wav` and `clean.wav` in `outputs/quick_demo/`. All four exports share one playback gain. The numbers describe this one utterance. For the learned systems, the [final report](results.html#final-test) gives all 824 paired comparisons, and its [office audio panel](results.html#listening) plays the same utterance processed by the saved neural models.
+
+**Data source and subset.** We used C. Valentini-Botinhao’s [VoiceBank–DEMAND paired speech corpus, University of Edinburgh](https://doi.org/10.7488/ds/2117). The full corpus is too large for this submission. The ZIP includes three original clean/noisy 48 kHz pairs in `assets/audio/{clean,noisy}/`: p257_004 (bus), p257_009 (café) and p257_017 (office), all at nominal 2.5 dB. It also includes generated audio examples, the selection manifests, evaluation tables and trained checkpoints. The final refiners use this [pinned 16 kHz distribution](https://huggingface.co/datasets/JacobLinCool/VoiceBank-DEMAND-16k/tree/4497db342d7312978c45690591fda86117831940/data). [Data setup](data/README.md) documents the original archives and the classical experiment subsets.
+
+| What to inspect | Where to find it |
+| --- | --- |
+| Problem, team and main finding | [Website landing page](index.html) |
+| Four course DSP techniques and the learned extension | [Methods and implementation](methods.html#tools) |
+| Results, interpretation, limitations and listening examples | [Final report](results.html) |
+| Source code and reproducibility | [Python and MATLAB](code/), [tests](tests/), [configurations](config/), [saved models](models/) |
+| Individual test scores and model hashes | [824-recording report](reports/phase_refiner/test.json) |
+
 ## Final project
 
 [Results and listening examples](results.html) · [Methods](methods.html) · [Classroom slide archive](presentation.html)
