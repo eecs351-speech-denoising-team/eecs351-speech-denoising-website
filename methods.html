@@ -1,3 +1,41 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="EECS 351 speech denoising project: time–frequency filtering, VoiceBank-DEMAND, and speech quality evaluation."><title>Technical Details | EECS 351</title><link rel="stylesheet" href="assets/style.css"></head>
-<body><a class="skip" href="#main">Skip to content</a><header><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="proposal.html">Proposal</a><a href="references.html">References</a></nav></header><main id="main"><h1>Technical Details</h1></main><footer>EECS 351 · University of Michigan · Fall 2026</footer></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Methods | EECS 351 Speech Denoising</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="study">
+  <a class="skip" href="#main">Skip to content</a>
+  <header><nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="proposal.html">Proposal</a>
+      <a href="progress.html">Progress Report</a>
+      <a href="methods.html" aria-current="page">Methods</a>
+      <a href="results.html">Results</a>
+      <a href="references.html">References</a>
+  </nav></header>
+  <main id="main">
+    <p class="eyebrow">Speech denoising · Methods</p>
+    <h1>Learning a correction to the Wiener gain</h1>
+    <p class="subtitle">Can a small network recover speech that shares a time–frequency bin with noise?</p>
+    <h2>The classroom model</h2>
+    <p>We split each 16 kHz recording into 25 ms Hann windows with a 10 ms hop. A 512-point FFT gives 257 frequency bins per frame. Our unfolded NMF model compares nine adjacent frames against 128 speech templates and 64 noise templates. Twenty update layers estimate how much of each template is present.</p>
+    <figure class="study-pair">
+      <div><img src="assets/figures/slides/nmf_split_speech.png" alt="Harmonic ridges in the estimated speech magnitude of the café clip"><img src="assets/figures/slides/nmf_split_noise.png" alt="Estimated noise magnitude for the same bins"></div>
+      <figcaption>Speech estimate (left) and noise estimate (right) from the same café recording. The horizontal axis is time and the vertical axis is frequency.</figcaption>
+    </figure>
+    <p>For estimated magnitudes <i>S</i> and <i>N</i>, the model multiplies the noisy complex coefficient <i>Y</i> by the real gain <i>G</i> = <i>S</i>² / (<i>S</i>² + <i>N</i>²). Turning down a bin also turns down any speech inside it. Its phase stays at the mixture phase.</p>
+    <h2>A complex mask after NMF</h2>
+    <p>We froze the trained NMF and added a convolutional network that predicts two corrections for each bin. The real correction adjusts the gain. The imaginary correction lets the estimated speech change phase before overlap-add reconstruction.</p>
+    <p class="equation" aria-label="Enhanced spectrum equals the noisy spectrum times the corrected complex gain"><span>Ŝ = Y · [(G + Δ<sub>r</sub>) + jΔ<sub>i</sub>]</span></p>
+    <p>The network sees the noisy log magnitude, the NMF gain, and the real and imaginary parts of the phase change since the previous frame. Two 3 × 3 convolutional layers use dilation 1 and 2, followed by a 1 × 1 output layer. Both corrections start at zero and are bounded to ±0.5. The clean recording supplies the training target. Inference uses the noisy signal alone.</p>
+    <h2>What we scaled</h2>
+    <p>We first increased the number of paired recordings from 64 to 256 with eight channels per hidden layer. We then increased the width from eight to 24 at 256 pairs. The smaller training set is a subset of the larger one. All runs used seed 351, 160 Adam updates, eight 48-frame crops per update, and a learning rate of 0.002.</p>
+    <p>We sampled the first 16 kHz training shard. The 256 training recordings cover five speakers. We selected the configuration by mean SI-SDR on 64 recordings from a separate speaker, p226, who was also held out of the original NMF training. Increasing the data at a fixed update count gives each individual recording fewer passes.</p>
+    <p><a href="results.html#scaling">Compare the three runs</a> · <a href="reports/phase_refiner/scaling.json">Training IDs and validation scores</a> · <a href="https://huggingface.co/datasets/JacobLinCool/VoiceBank-DEMAND-16k/tree/4497db342d7312978c45690591fda86117831940">16 kHz data source</a></p>
+  </main>
+  <footer>EECS 351 · University of Michigan · Fall 2026</footer>
+</body>
+</html>

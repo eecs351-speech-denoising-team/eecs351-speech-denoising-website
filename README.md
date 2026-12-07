@@ -56,6 +56,35 @@ spectrogram on the problem and audio slides to play it. Figures are in
 `assets/figures/slides/`, audio in `assets/audio/results/`; regenerate both with
 `code/make_slide_figures.py` and `code/make_nmf_slides.py`.
 
+The classroom HTML and its stylesheet match the presentation in revision
+`9822c7a`. The corresponding 10-slide PowerPoint with embedded audio and
+speaker notes is [available here](reports/EECS351_Group11_Presentation.pptx).
+
+### Post-presentation phase-refinement experiment
+
+[Methods](methods.html) and [results](results.html) describe the experiment.
+The frozen NMF gain feeds a convolutional complex-mask refiner. We varied
+training data and network width while holding the update budget fixed. The
+selected checkpoint adds 898 trainable parameters. Its validation gain on 64
+p226 recordings was +0.020 dB SI-SDR; the wider variant fell below baseline.
+
+Reproduce with Python, PyTorch, NumPy, SciPy and PyArrow. Download the
+[first training shard](https://huggingface.co/datasets/JacobLinCool/VoiceBank-DEMAND-16k/tree/4497db342d7312978c45690591fda86117831940/data)
+to a local directory. The input SHA-256, file IDs, selection and per-file changes
+are recorded in [scaling.json](reports/phase_refiner/scaling.json).
+
+```sh
+python code/phase_refiner.py --shard /path/to/train-00000-of-00005.parquet
+python code/eval_phase_refiner.py --demo --model outputs/phase_refiner/phase_refiner.pt
+```
+
+The committed checkpoint is `models/phase_refiner.pt`. The exploration command
+also runs against it by default. It scores the three project examples and
+exports a matched-gain office listening panel. For a full independent run use
+`--shard /path/to/test-00000-of-00001.parquet` in place of `--demo`. The
+classroom study used its original 48-to-16 kHz preprocessing. For any new
+comparison score both methods on exactly the same waveforms.
+
 ### Run method 3
 
 ```sh
@@ -491,10 +520,10 @@ node tests/check_listening_page.js outputs/evaluation/listening_pack/index.html
 - `index.html` — project overview and report links
 - `proposal.html` — report text, equations, tables, and figures corresponding to the report PDF
 - `progress.html` — November progress report with data, three diagnostic plots, current challenges, a three-week plan, and a technical takeaway
-- `presentation.html` — project presentation slides with an in-browser denoising demo (arrow keys to navigate, `F` fullscreen, `N` speaker notes, `T` 10-minute timer)
+- `presentation.html` — project presentation slides with an in-browser denoising demo (arrow keys to navigate, `F` fullscreen, `N` speaker notes, `T` 7-minute timer)
 - `assets/presentation/` — slide styles and scripts; `dsp.js` is a JavaScript port of `code/denoise_speech.m`, `clips.js` holds the three exploratory pairs at 16 kHz, and `tuning.js` holds the tuning summary and frozen selections (regenerate both with `python3 code/build_presentation_data.py`; needs NumPy and SciPy)
-- `methods.html` — Technical Details; reserved for future content; hidden from navigation
-- `results.html` — Results; reserved for future content; hidden from navigation
+- `methods.html` — the classroom NMF model, complex phase refiner and scaling protocol
+- `results.html` — classroom benchmark, validation scaling study, and paired audio examples
 - `references.html` — project references
 - `assets/style.css` — shared styling
 - `assets/progress.css` — layout and figure styles for the progress report
