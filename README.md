@@ -9,9 +9,9 @@ Members: Dayong Fang, Leyu Jiang, Jingyu Liu, Siqi Gong.
 
 [Results and listening examples](results.html) · [Methods](methods.html) · [Classroom slide archive](presentation.html)
 
-The final experiments compare frozen NMF with a complex-mask refiner and a direct waveform residual network. The 4,961-parameter waveform network trained on the same 256 pairs and improved mean validation SI-SDR by 0.160 dB (37 of 64 recordings). The final test uses the same 824 mixtures for all three systems. The results page is generated from the paired measurements by `code/final_benchmark.py`.
+The final experiments compare frozen NMF with a complex-mask refiner and a direct waveform residual network. The 4,961-parameter waveform network trained on the same 256 pairs and improved mean validation SI-SDR by 0.160 dB (37 of 64 recordings). The final test uses the same 824 mixtures for all three systems. On the test split, the waveform network raised mean SI-SDR by 0.464 dB (95% paired interval 0.427–0.500), with gains on 690 of 824 recordings. Mean PESQ fell by 0.006. The complex mask gained 0.354 dB SI-SDR and lost 0.013 PESQ. The [complete paired measurements](reports/phase_refiner/test.json) drive the results table through `code/final_benchmark.py`.
 
-To reproduce the extensions, use Python 3.11, the packages in `requirements.txt`, PyTorch 2.7.1, PyArrow 20 and pesq 0.0.4. The [.github workflow](.github/workflows/final-benchmark.yml) installs the scoring environment and identifies the exact public test shard.
+To reproduce the extensions, use Python 3.11, the packages in `requirements.txt`, PyTorch 2.7.1, PyArrow 20 and pesq 0.0.4. The [benchmark workflow](.github/workflows/final-benchmark.yml) installs the scoring environment and identifies the exact public test shard.
 
 ```sh
 python code/waveform_refiner.py --shard /path/to/train-00000-of-00005.parquet
@@ -21,7 +21,7 @@ python code/final_benchmark.py --listening
 
 ## Classroom benchmark and archived presentation
 
-The final project compares three methods on the full VoiceBank–DEMAND test set:
+The classroom study compared three methods on the full VoiceBank–DEMAND test set:
 
 1. **FIR band-pass** filter, 50–7,000 Hz (ITU-T G.722 wideband band), order 512.
 2. **Wiener filter** with the decision-directed SNR estimate at its standard setting. It decides

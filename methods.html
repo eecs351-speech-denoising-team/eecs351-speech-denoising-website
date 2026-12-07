@@ -21,7 +21,7 @@
     <h1>Learning a correction to the Wiener gain</h1>
     <p class="subtitle">Can a small network recover speech that shares a time–frequency bin with noise?</p>
     <h2>The classroom model</h2>
-    <p>We split each 16 kHz recording into 25 ms Hann windows with a 10 ms hop. A 512-point FFT gives 257 frequency bins per frame. Our unfolded NMF model compares nine adjacent frames against 128 speech templates and 64 noise templates. Twenty update layers estimate how much of each template is present.</p>
+    <p>We split each 16 kHz recording into 25 ms Hann windows with a 10 ms hop. A 512-point FFT gives 257 frequency bins per frame. Our unfolded NMF model compares nine adjacent frames against 128 speech templates and 64 noise templates. Twenty update layers estimate how much of each template is present. We adapted the <a href="references.html#ref7">deep NMF approach of Le Roux and colleagues</a>.</p>
     <figure class="study-pair">
       <div><img src="assets/figures/slides/nmf_split_speech.png" alt="Harmonic ridges in the estimated speech magnitude of the café clip"><img src="assets/figures/slides/nmf_split_noise.png" alt="Estimated noise magnitude for the same bins"></div>
       <figcaption>Speech estimate (left) and noise estimate (right) from the same café recording. The horizontal axis is time and the vertical axis is frequency.</figcaption>
@@ -39,6 +39,8 @@
     <p>The final slide proposed removing noise that survives inside speech-dominated bins. We stacked two aligned waveforms as input: the noisy mixture and the output of frozen NMF. A one-dimensional network predicts a signed correction for each NMF output sample. It can change both the magnitude and timing of local waveform features.</p>
     <p>Three nine-tap convolutions have 16 channels and dilations of 1, 4 and 16. Their combined receptive field is 169 samples (10.6 ms at 16 kHz). A pointwise output layer starts at zero, so the initial estimate equals NMF. We fixed the architecture and trained on the same 256 pairs for 160 Adam updates, using eight 4,096-sample crops per update, a learning rate of 0.001 and mean absolute error normalized by target level. Both refiners use a clean reference only during training and scoring.</p>
     <p><a href="results.html#final-test">Compare the frozen systems on the test set</a>.</p>
+    <h2>Reproduce the study</h2>
+    <p>The repository contains training code, frozen weights and per-recording scores. The benchmark verifies the public test shard by its SHA-256 digest, and one script produces both the score file and the results table. <a href="https://github.com/eecs351-speech-denoising-team/eecs351-speech-denoising-website#final-project">Environment and reproduction commands</a>.</p>
   </main>
   <footer>EECS 351 · University of Michigan · Fall 2026</footer>
 </body>

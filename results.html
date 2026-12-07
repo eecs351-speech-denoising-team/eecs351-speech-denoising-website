@@ -19,7 +19,7 @@
   <main id="main">
     <p class="eyebrow">Speech denoising · Results</p>
     <h1>How much speech survives denoising?</h1>
-    <p class="subtitle">Learning the NMF templates improved speech quality. A second network that could adjust phase gave mixed results as we scaled it.</p>
+    <p class="subtitle">Learning the NMF templates improved speech quality. Direct waveform correction made the largest reduction in distortion. Frozen NMF retained the highest average perceptual score.</p>
     <nav class="study-nav" aria-label="On this page"><a href="#classroom">Classroom benchmark</a><a href="#scaling">Scaling experiment</a><a href="#final-test">Full test</a><a href="#listening">Listen to the office clip</a></nav>
     <h2 id="classroom">The classroom benchmark</h2>
     <p>We evaluated all 824 VoiceBank–DEMAND test recordings from two unseen speakers and five unseen noise types. Unfolded NMF increased average PESQ by 0.496 over the standard Wiener filter. The 95% paired bootstrap interval across recordings was +0.473 to +0.519.</p>
@@ -64,6 +64,9 @@
 <p>NMF + waveform network changed mean SI-SDR by <strong>+0.464 dB</strong> relative to frozen NMF (95% paired file-bootstrap interval +0.427 to +0.500). It improved 690 of 824 recordings.</p>
 <p>Intervals describe utterance-to-utterance variation for these two speakers. The classroom table used a separate 48-to-16 kHz preprocessing path. Compare systems within each table. <a href="reports/phase_refiner/test.json">Download all paired scores, metric intervals and checkpoint hashes</a>.</p>
 <!-- final-benchmark:end -->
+    <h3>Which system should we use?</h3>
+    <p>The waveform correction gave the largest gain in SI-SDR. The mean increase was 0.457 dB for p232 (393 recordings) and 0.469 dB for p257 (431 recordings). Its mean PESQ fell by 0.0064 and its mean STOI changed by less than 0.0001. For waveform fidelity we would choose the waveform network. For estimated perceptual quality, the frozen NMF had the highest mean PESQ.</p>
+    <p>The spectral correction had the highest segmental SNR, while widening that network at a fixed training budget lowered validation SI-SDR. These experiments cover five training speakers for the refiners, two test speakers, and one training seed. The listening panel lets readers compare the systems on one example. We collected no human ratings.</p>
     <h2 id="listening">Listen to the office recording</h2>
     <p>These five tracks use the same 2.5 dB office recording (p257_017), sample interval, and playback gain. Listen for the room noise during pauses and the ends of words.</p>
     <div class="study-audio">
