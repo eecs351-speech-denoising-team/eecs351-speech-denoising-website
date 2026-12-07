@@ -35,6 +35,10 @@
     <p>We first increased the number of paired recordings from 64 to 256 with eight channels per hidden layer. We then increased the width from eight to 24 at 256 pairs. The smaller training set is a subset of the larger one. All runs used seed 351, 160 Adam updates, eight 48-frame crops per update, and a learning rate of 0.002.</p>
     <p>We sampled the first 16 kHz training shard. The 256 training recordings cover five speakers. We selected the configuration by mean SI-SDR on 64 recordings from a separate speaker, p226, who was also held out of the original NMF training. Increasing the data at a fixed update count gives each individual recording fewer passes.</p>
     <p><a href="results.html#scaling">Compare the three runs</a> · <a href="reports/phase_refiner/scaling.json">Training IDs and validation scores</a> · <a href="https://huggingface.co/datasets/JacobLinCool/VoiceBank-DEMAND-16k/tree/4497db342d7312978c45690591fda86117831940">16 kHz data source</a></p>
+    <h2>Subtracting a residual in the waveform</h2>
+    <p>The final slide proposed removing noise that survives inside speech-dominated bins. We stacked two aligned waveforms as input: the noisy mixture and the output of frozen NMF. A one-dimensional network predicts a signed correction for each NMF output sample. It can change both the magnitude and timing of local waveform features.</p>
+    <p>Three nine-tap convolutions have 16 channels and dilations of 1, 4 and 16. Their combined receptive field is 169 samples (10.6 ms at 16 kHz). A pointwise output layer starts at zero, so the initial estimate equals NMF. We fixed the architecture and trained on the same 256 pairs for 160 Adam updates, using eight 4,096-sample crops per update, a learning rate of 0.001 and mean absolute error normalized by target level. Both refiners use a clean reference only during training and scoring.</p>
+    <p><a href="results.html#final-test">Compare the frozen systems on the test set</a>.</p>
   </main>
   <footer>EECS 351 · University of Michigan · Fall 2026</footer>
 </body>

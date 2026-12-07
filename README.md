@@ -5,7 +5,21 @@ University of Michigan · Fall 2026
 
 Members: Dayong Fang, Leyu Jiang, Jingyu Liu, Siqi Gong.
 
-## Final study: NMF + Wiener gain, and the presentation
+## Final project
+
+[Results and listening examples](results.html) · [Methods](methods.html) · [Classroom slide archive](presentation.html)
+
+The final experiments compare frozen NMF with a complex-mask refiner and a direct waveform residual network. The 4,961-parameter waveform network trained on the same 256 pairs and improved mean validation SI-SDR by 0.160 dB (37 of 64 recordings). The final test uses the same 824 mixtures for all three systems. The results page is generated from the paired measurements by `code/final_benchmark.py`.
+
+To reproduce the extensions, use Python 3.11, the packages in `requirements.txt`, PyTorch 2.7.1, PyArrow 20 and pesq 0.0.4. The [.github workflow](.github/workflows/final-benchmark.yml) installs the scoring environment and identifies the exact public test shard.
+
+```sh
+python code/waveform_refiner.py --shard /path/to/train-00000-of-00005.parquet
+python code/final_benchmark.py --shard /path/to/test-00000-of-00001.parquet
+python code/final_benchmark.py --listening
+```
+
+## Classroom benchmark and archived presentation
 
 The final project compares three methods on the full VoiceBank–DEMAND test set:
 
@@ -34,8 +48,7 @@ filter reaches 2.251; ours is still +0.40 above it.
 **Limitation.** Like the Wiener filter, the method multiplies each time–frequency bin by a real
 gain and keeps the noisy phase. In bins where speech dominates this removes only about 2 dB of
 noise, and the ideal gain computed from the clean speech does no better; the noise is turned
-down where there is no speech, not removed. The next step is to process the waveform or the
-complex spectrum. Tables are in `reports/nmf/`.
+down where there is no speech, not removed. The final experiments above evaluate both proposed extensions. Tables are in `reports/nmf/`.
 
 An earlier version of method 3 kept the Wiener filter and learned its smoothing α per bin
 (PESQ 2.280). It is no longer in the presentation; its code and report remain in

@@ -20,7 +20,7 @@
     <p class="eyebrow">Speech denoising · Results</p>
     <h1>How much speech survives denoising?</h1>
     <p class="subtitle">Learning the NMF templates improved speech quality. A second network that could adjust phase gave mixed results as we scaled it.</p>
-    <nav class="study-nav" aria-label="On this page"><a href="#classroom">Classroom benchmark</a><a href="#scaling">Scaling experiment</a><a href="#listening">Listen to the office clip</a></nav>
+    <nav class="study-nav" aria-label="On this page"><a href="#classroom">Classroom benchmark</a><a href="#scaling">Scaling experiment</a><a href="#final-test">Full test</a><a href="#listening">Listen to the office clip</a></nav>
     <h2 id="classroom">The classroom benchmark</h2>
     <p>We evaluated all 824 VoiceBank–DEMAND test recordings from two unseen speakers and five unseen noise types. Unfolded NMF increased average PESQ by 0.496 over the standard Wiener filter. The 95% paired bootstrap interval across recordings was +0.473 to +0.519.</p>
     <div class="table-wrap"><table><caption>Classroom study · 824 test recordings</caption>
@@ -49,12 +49,19 @@
     <p class="muted">¹ Trainable parameters including biases. The frozen NMF was originally trained on 10,802 pairs. All three refiners received the same number of updates.</p>
     <p>The eight-channel, 256-pair model had the highest mean, but improved only 32 of the 64 recordings. The +0.020 dB average on one speaker gives little evidence for a general improvement. A larger training run across more speakers would test whether this result holds.</p>
     <p><a href="methods.html">Network and training protocol</a> · <a href="reports/phase_refiner/scaling.json">Per-recording validation changes</a></p>
+    <h2>What changed when we processed waveform samples?</h2>
+    <p>We trained a 4,961-parameter network to subtract a learned residual directly in the time domain. On the same 64 validation recordings, it raised mean SI-SDR by 0.160 dB and improved 37 recordings. <a href="reports/phase_refiner/waveform_validation.json">Per-recording waveform validation scores</a>.</p>
+    <!-- final-benchmark:start -->
+    <h2 id="final-test">Frozen paired test protocol</h2>
+    <p>The final protocol compares frozen NMF, the selected complex mask and the waveform network on the identical 824 mixtures. The evaluator records PESQ, STOI, SI-SDR and segmental SNR for every system and recording.</p>
+    <!-- final-benchmark:end -->
     <h2 id="listening">Listen to the office recording</h2>
-    <p>These four tracks use the same 2.5 dB office recording (p257_017), sample interval, and playback gain. Listen for the room noise during pauses and the ends of words.</p>
+    <p>These five tracks use the same 2.5 dB office recording (p257_017), sample interval, and playback gain. Listen for the room noise during pauses and the ends of words.</p>
     <div class="study-audio">
       <figure><figcaption>Noisy input</figcaption><audio controls preload="none" aria-label="Noisy input office recording" src="assets/audio/results/phase_office_noisy.wav"></audio></figure>
       <figure><figcaption>Frozen NMF</figcaption><audio controls preload="none" aria-label="Frozen NMF office recording" src="assets/audio/results/phase_office_nmf.wav"></audio></figure>
       <figure><figcaption>NMF + phase refiner</figcaption><audio controls preload="none" aria-label="NMF + phase refiner office recording" src="assets/audio/results/phase_office_refined.wav"></audio></figure>
+      <figure><figcaption>NMF + waveform network</figcaption><audio controls preload="none" aria-label="Waveform-refined office recording" src="assets/audio/results/phase_office_waveform.wav"></audio></figure>
       <figure><figcaption>Clean reference</figcaption><audio controls preload="none" aria-label="Clean reference office recording" src="assets/audio/results/phase_office_clean.wav"></audio></figure>
     </div>
     <div class="table-wrap"><table><caption>Three exploratory recordings · speaker p257 · nominal SNR 2.5 dB</caption>
@@ -65,7 +72,7 @@
           <tr><th scope="row">Café</th><td>p257_009</td><td>9.97</td><td>10.60</td><td>+0.64</td></tr>
         </tbody>
     </table></div>
-    <p>SI-SDR increased on all three examples, by 1.24 dB on average. All three come from one speaker at one nominal SNR and were chosen for the original project. The 824-file benchmark above covers the classroom systems. The new refiner has been scored separately on the samples identified here.</p>
+    <p>SI-SDR increased on all three examples, by 1.24 dB on average. All three come from one speaker at one nominal SNR and were chosen for the original project. The full-test table above gives the comparison across both test speakers.</p>
     <p><a href="reports/phase_refiner/demo.json">Exploratory scores</a> · <a href="reports/nmf/eval_test_final.json">Classroom scores</a> · <a href="reports/nmf/test_paired_bootstrap.json">Classroom paired comparisons</a></p>
   </main>
   <footer>EECS 351 · University of Michigan · Fall 2026</footer>
