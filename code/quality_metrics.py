@@ -9,13 +9,12 @@ gain fitting or normalization (SI-SDR is scale-invariant by definition).
   si_sdr   scale-invariant signal-to-distortion ratio (Le Roux et al. 2019)
 """
 import numpy as np
-from pesq import pesq
-from score_stoi import score as stoi_score
 
 FS = 16000
 
 
 def pesq_wb(reference, processed, fs=FS):
+    from pesq import pesq
     return float(pesq(fs, np.asarray(reference, float), np.asarray(processed, float), 'wb'))
 
 
@@ -23,6 +22,7 @@ def stoi(reference, processed, fs=FS):
     # NumPy 2.x on Apple Accelerate raises spurious divide/overflow flags in matmul even
     # for finite inputs; score_stoi turns warnings into errors, so silence NumPy's FP
     # flags only. pystoi's own insufficient-speech warning is still raised as an error.
+    from score_stoi import score as stoi_score
     with np.errstate(all='ignore'):
         return float(stoi_score(np.asarray(processed, float), np.asarray(reference, float), fs)['score'])
 
