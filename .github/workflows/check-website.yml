@@ -1,0 +1,11 @@
+name: Check project website
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check pages, local assets and classroom slide count
+        run: python3 code/check_website.py
