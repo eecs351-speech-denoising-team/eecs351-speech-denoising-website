@@ -1,0 +1,8 @@
+{
+  "clip": "office",
+  "speech_cells_share": 0.44252343321700294,
+  "removed_speech_cells_db": -2.103290930558737,
+  "removed_other_cells_db": -18.50766776596778,
+  "removed_all_db": -17.968835121716623,
+  "noise_left_playback_boost_db": 12.0
+}

@@ -2,6 +2,8 @@
 .env
 .env.*
 __pycache__/
+.venv/
+outputs/
 *.wav
 *.flac
 *.zip
@@ -16,3 +18,5 @@ data/*
 !assets/audio/noisy/p257_004.wav
 !assets/audio/noisy/p257_009.wav
 !assets/audio/noisy/p257_017.wav
+!assets/audio/results/
+!assets/audio/results/*.wav

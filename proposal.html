@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="EECS 351 speech denoising project: time–frequency filtering, VoiceBank-DEMAND, and speech quality evaluation."><title>Speech Denoising Using Time–Frequency Filtering | EECS 351</title><link rel="stylesheet" href="assets/style.css"></head>
-<body><a class="skip" href="#main">Skip to content</a><header><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="proposal.html" aria-current="page">Proposal</a><a href="progress.html">Progress Report</a><a href="references.html">References</a></nav></header><main id="main"><div class="proposal-heading">
+<body><a class="skip" href="#main">Skip to content</a><header><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="proposal.html" aria-current="page">Proposal</a><a href="progress.html">Progress Report</a><a href="methods.html">Methods</a> <a href="results.html">Results</a> <a href="references.html">References</a></nav></header><main id="main"><div class="proposal-heading">
 <p class="eyebrow">EECS 351 · November 7, 2026</p>
 <h1>Speech Denoising Using Time–Frequency Filtering</h1>
 <p class="subtitle">Project Proposal and Initial Analysis</p>
+<p class="note">This November proposal records the original study design. The <a href="results.html">final report</a> covers the completed experiments and audio comparisons.</p>
 <div class="proposal-meta"><p class="members">Members: Dayong Fang, Leyu Jiang, Jingyu Liu, Siqi Gong</p><div class="report-downloads"><a class="report-download" href="reports/project_topic_finalized_revised.pdf" download>Report PDF ↓</a><a class="report-download" href="code/analyze_project_revised.m" download>MATLAB code ↓</a></div></div>
 <div class="report-contents" aria-label="Report contents"><a href="#selected">Selected idea</a> · <a href="#scope">Dataset</a> · <a href="#analysis">Analysis</a> · <a href="#methods">Methods</a> · <a href="#evaluation">Evaluation</a> · <a href="#references">References</a></div>
 </div>
@@ -19,7 +20,7 @@
 <div class="table-wrap"><table><thead><tr><th>Partition</th><th>Noise labels in the official logs</th><th>Nominal SNR (dB)</th></tr></thead><tbody><tr><td>28-speaker training</td><td>babble, cafeteria, car, kitchen, meeting, metro, restaurant, station, traffic, ssn</td><td>0, 5, 10, 15</td></tr><tr><td>2-speaker test</td><td>bus, cafe, living, office, psquare</td><td>2.5, 7.5, 12.5, 17.5</td></tr></tbody></table></div>
 <p>The label <code>ssn</code> denotes speech-shaped noise; <code>babble</code> combines multiple speakers. The study describing the database identifies <code>cafe</code> as an open-area cafeteria. Train and test partitions use different speakers and noise conditions <a href="#ref2">[2]</a>.</p>
 <p><strong>Tuning set:</strong> 400 pairs, chosen from the training condition log as 10 pairs for each of 10 noise labels at four SNR levels (10 × 4 × 10). <strong>Held-out evaluation set:</strong> 240 pairs from <code>bus</code>, <code>office</code> and <code>cafe</code>, with 20 pairs per noise/SNR cell (3 × 4 × 20), equally split between the two test speakers. MATLAB random seed 351 fixes both selection manifests. The three illustrated recordings below are excluded from evaluation selection. Each future method will use the same manifest and alignment rules.</p>
-<p><strong>Current status:</strong> Training and test audio and the condition logs have been obtained. Parameter tuning, enhancement, and held-out evaluation are pending. Raw DEMAND noise remains an optional extension.</p>
+<p><strong>Status on November 7:</strong> Training and test audio and the condition logs have been obtained. Parameter tuning, enhancement, and held-out evaluation are pending. Raw DEMAND noise remains an optional extension.</p>
 </section>
 <section aria-labelledby="analysis">
 <h2 id="analysis">3. Completed waveform and spectrogram analysis</h2>

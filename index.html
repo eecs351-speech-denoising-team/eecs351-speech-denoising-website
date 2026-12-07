@@ -7,7 +7,7 @@
       <a href="index.html" aria-current="page">Home</a>
       <a href="proposal.html">Proposal</a>
       <a href="progress.html">Progress Report</a>
-      <a href="references.html">References</a>
+      <a href="methods.html">Methods</a> <a href="results.html">Results</a> <a href="references.html">References</a>
     </nav>
   </header>
   <main id="main">
@@ -17,8 +17,22 @@
     <p class="members">Dayong Fang · Leyu Jiang · Jingyu Liu · Siqi Gong</p>
     <h2>Project overview</h2>
     <p>Imagine replaying a lecture or catching up on an online meeting and struggling to hear the speaker over the background. Turning down the noise can also erase quiet sounds that make words distinct. Our project studies how that trade-off changes with the type of noise and the strength of the filter.</p>
-    <p>We plan to compare a simple frequency filter with two methods that adjust which frequencies to suppress over time. We use paired clean and noisy speech so we can check how much of the original voice each method preserves.</p>
+    <p>On 824 held-out recordings, our unfolded NMF model raised mean PESQ from 2.159 with the standard Wiener filter to 2.655. For the final study, we compared two ways to correct the remaining error: a complex spectral mask and a network that adjusts waveform samples directly. On the same 824 test recordings, the waveform network raised mean SI-SDR by 0.464 dB and lowered mean PESQ by 0.006. The <a href="results.html#final-test">full comparison</a> shows how the choice of metric changes which system leads.</p>
     <h2>Project reports</h2>
+    <div class="report-row">
+      <span class="date">December 2026</span>
+      <div>
+        <a href="results.html"><strong>Final Report · Denoising Results and Audio</strong></a>
+        <p class="muted">Benchmark scores, the post-presentation scaling experiment, and a matched-level listening comparison.</p>
+      </div>
+    </div>
+    <div class="report-row">
+      <span class="date">December 2026</span>
+      <div>
+        <a href="presentation.html"><strong>Classroom Presentation · 10 Slides</strong></a>
+        <p class="muted">The 10 slides presented in class, with audio examples. <a href="reports/EECS351_Group11_Presentation.pptx" download>Download PowerPoint</a>.</p>
+      </div>
+    </div>
     <div class="report-row">
       <span class="date">November 2026</span>
       <div>

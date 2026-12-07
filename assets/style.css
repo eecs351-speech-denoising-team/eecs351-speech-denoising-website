@@ -5,3 +5,16 @@ h3{font-size:20px;font-weight:500;margin:28px 0 12px}figure{margin:22px 0}figure
 .proposal-heading .eyebrow{margin-bottom:10px}.proposal-heading h1{margin-bottom:7px}.proposal-heading .subtitle{margin-bottom:9px}.proposal-meta{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 20px}.proposal-meta .members{margin:0}.report-download{font-size:14px;white-space:nowrap}.proposal-heading .report-contents{padding:10px 0 12px}.proposal-heading+h2{margin-top:25px}
 
 .report-downloads{display:flex;gap:8px 18px;flex-wrap:wrap}.equation{display:flex;align-items:baseline;justify-content:space-between;gap:18px}.equation-number{flex:none;color:var(--muted)}.references a{overflow-wrap:anywhere}.proposal-heading+section h2{margin-top:25px}
+
+.study main { max-width: 980px; }
+.study .subtitle { max-width: 64ch; }
+.study-nav { justify-content: flex-start; margin: 24px 0 0; padding: 12px 0; border-block: 1px solid var(--line); }
+.study caption { text-align: left; font-weight: 600; color: var(--blue); padding-bottom: 8px; }
+.study th, .study td { padding: 9px 12px; font-variant-numeric: tabular-nums; }
+.study thead { background: #f0f5f8; }
+.study th[scope=row] { font-weight: 500; }
+.study-pair > div, .study-audio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.study-audio figure { margin: 0; padding: 12px; background: #f3f6f8; }
+.study-audio figcaption { margin: 0 0 8px; color: var(--ink); font-weight: 600; }
+.study-audio audio { width: 100%; display: block; }
+@media (max-width: 600px) { .study-audio { grid-template-columns: 1fr; } }

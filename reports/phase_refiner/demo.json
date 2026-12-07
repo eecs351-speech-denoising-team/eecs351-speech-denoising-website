@@ -1,0 +1,58 @@
+{
+  "files": 3,
+  "scope": "three exploratory clips",
+  "shard_sha256": null,
+  "refiner_sha256": "36d965f70e0a51dc17a531fdd8149735c4dc5f4293ef31e7fb3782bdba30e9a2",
+  "baseline_sha256": "c6191bc32df4519cbe197c131e9ad444a96aa5929a4c978b947ecdd3e37914f9",
+  "summary": {
+    "si_sdr": {
+      "nmf": 13.671855831114256,
+      "refined": 14.910893432097494,
+      "delta": 1.2390376009832373,
+      "improved": 3,
+      "paired_file_ci95": null
+    },
+    "ssnr": {
+      "nmf": 5.652732448727524,
+      "refined": 7.008897596528631,
+      "delta": 1.356165147801107,
+      "improved": 3,
+      "paired_file_ci95": null
+    }
+  },
+  "per_file": [
+    {
+      "name": "p257_004",
+      "nmf": {
+        "si_sdr": 14.417465134365973,
+        "ssnr": 4.350282992495876
+      },
+      "refined": {
+        "si_sdr": 16.629594651335772,
+        "ssnr": 6.818830429729505
+      }
+    },
+    {
+      "name": "p257_017",
+      "nmf": {
+        "si_sdr": 16.630754427918248,
+        "ssnr": 9.0859371995308
+      },
+      "refined": {
+        "si_sdr": 17.499437325427508,
+        "ssnr": 9.9417775320343
+      }
+    },
+    {
+      "name": "p257_009",
+      "nmf": {
+        "si_sdr": 9.967347931058544,
+        "ssnr": 3.5219771541558966
+      },
+      "refined": {
+        "si_sdr": 10.603648319529198,
+        "ssnr": 4.266084827822089
+      }
+    }
+  ]
+}

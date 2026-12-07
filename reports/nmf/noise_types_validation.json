@@ -1,0 +1,62 @@
+[
+  {
+    "noise": "car",
+    "files": 79,
+    "nmf_pause_db": -21.080026153379336,
+    "learned_pause_db": -17.040605205124027
+  },
+  {
+    "noise": "ssn",
+    "files": 76,
+    "nmf_pause_db": -19.462001913345837,
+    "learned_pause_db": -25.298365706500032
+  },
+  {
+    "noise": "kitchen",
+    "files": 76,
+    "nmf_pause_db": -18.766972367607735,
+    "learned_pause_db": -15.036237909522246
+  },
+  {
+    "noise": "traffic",
+    "files": 74,
+    "nmf_pause_db": -17.950648643406453,
+    "learned_pause_db": -23.957217906609515
+  },
+  {
+    "noise": "restaurant",
+    "files": 77,
+    "nmf_pause_db": -17.001266185900487,
+    "learned_pause_db": -14.350364441114648
+  },
+  {
+    "noise": "station",
+    "files": 78,
+    "nmf_pause_db": -16.766022073096753,
+    "learned_pause_db": -27.381935013202817
+  },
+  {
+    "noise": "metro",
+    "files": 77,
+    "nmf_pause_db": -16.06257135057658,
+    "learned_pause_db": -9.215702546186982
+  },
+  {
+    "noise": "babble",
+    "files": 78,
+    "nmf_pause_db": -15.31233039768391,
+    "learned_pause_db": -7.510318659050152
+  },
+  {
+    "noise": "cafeteria",
+    "files": 78,
+    "nmf_pause_db": -14.940273231301935,
+    "learned_pause_db": -14.69102597851735
+  },
+  {
+    "noise": "meeting",
+    "files": 77,
+    "nmf_pause_db": -14.24214250037643,
+    "learned_pause_db": -5.738177788210225
+  }
+]

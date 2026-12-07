@@ -1,0 +1,39 @@
+{
+  "totals": {
+    "noise_in": 21011902.550909936,
+    "noise_in_speech_cells": 1426674.0276134782,
+    "speech_in": 35275660.245523416,
+    "cells_speech": 18655688.0,
+    "cells_all": 59377794.0
+  },
+  "table": {
+    "oracle": {
+      "noise_left_db": -13.119482840157366,
+      "leak_speech_cells_db": -13.820225289981376,
+      "leak_noise_cells_db": -21.387402839470376,
+      "share_noise_cells": 0.14900745599577508,
+      "speech_removed_db": -17.070211764995143
+    },
+    "dd:0.9": {
+      "noise_left_db": -2.7464188737925306,
+      "leak_speech_cells_db": -13.234760541494579,
+      "leak_noise_cells_db": -3.15297389486966,
+      "share_noise_cells": 0.9106353346791722,
+      "speech_removed_db": -15.989742686720945
+    },
+    "learned alpha": {
+      "noise_left_db": -5.925189433518576,
+      "leak_speech_cells_db": -13.384294606278752,
+      "leak_noise_cells_db": -6.784458339025727,
+      "share_noise_cells": 0.8204896545305324,
+      "speech_removed_db": -14.395118531781437
+    },
+    "unfolded NMF": {
+      "noise_left_db": -10.544794591878702,
+      "leak_speech_cells_db": -14.454083491337569,
+      "leak_noise_cells_db": -12.810659688852192,
+      "share_noise_cells": 0.5934901155948655,
+      "speech_removed_db": -13.179017330319361
+    }
+  }
+}
