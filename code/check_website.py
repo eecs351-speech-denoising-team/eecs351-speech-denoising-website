@@ -1,6 +1,7 @@
 """Verify static report links, slide archive, and the published benchmark table."""
 from collections import Counter
 from html.parser import HTMLParser
+import hashlib
 import json
 from pathlib import Path
 import zipfile
@@ -46,12 +47,24 @@ def main():
         n = len(pres.findall('.//{http://schemas.openxmlformats.org/presentationml/2006/main}sldId'))
         if n != 10 or pages[ROOT/'presentation.html'].slides != n:
             errors.append('The classroom archives must both contain ten slides')
+    archive_hashes = {
+        'presentation.html': '3948fead3c4c7cc7bed5e2b3a1798bdb9e15c83a357a7d996cf54045ee332b8e',
+        'assets/presentation/presentation.css': 'df9611322356204b61f6c875c36726703d0d962eeb34908fe8d93a374736cf93',
+    }
+    for name, expected in archive_hashes.items():
+        if hashlib.sha256((ROOT/name).read_bytes()).hexdigest() != expected:
+            errors.append(f'Classroom archive differs from revision 9822c7a: {name}')
     scores = ROOT/'reports/phase_refiner/test.json'
     if scores.exists():
         report = json.loads(scores.read_text())
         rows = report['per_file']
         if len({r['name'] for r in rows}) != 824 or len(rows) != 824 or Counter(r['name'].split('_')[0] for r in rows) != report['speakers']:
             errors.append('Incomplete test report')
+        files = {'nmf': 'unfolded_nmf.pt', 'phase': 'phase_refiner.pt', 'waveform': 'waveform_refiner.pt'}
+        for model, filename in files.items():
+            digest = hashlib.sha256((ROOT/'models'/filename).read_bytes()).hexdigest()
+            if digest != report['model_sha256'][model]:
+                errors.append(f'{filename} differs from the evaluated checkpoint')
         html = (ROOT/'results.html').read_text().split('<!-- final-benchmark:start -->')[1].split('<!-- final-benchmark:end -->')[0]
         for system in ('nmf', 'phase', 'waveform'):
             means = [sum(r[system][m] for r in rows)/len(rows) for m in ('pesq', 'stoi', 'si_sdr', 'ssnr')]
